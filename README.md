@@ -1,0 +1,80 @@
+# 明日方舟通行证 · NFC 变身腰带
+
+**青岛雀食二次元主题餐厅 × 苏牧之丶 · 联合研发**
+
+允许修改、分享和销售。请保留联合研发署名，不冒充原创。可在工坊按 F2 查看许可和复制署名。
+
+![通行证腰带，青岛雀食二次元主题餐厅与苏牧之丶联合研发](docs/联合研发封面.png)
+
+把 NFC 贴纸贴在通行证背面。第一次刷卡选定角色，点屏认证，再刷一次变身。短按屏幕主体，松手时发动必杀。按满 2 秒后松手解除。
+
+这个项目面向想自己做一条变身腰带的玩家。每张通行证可以对应一套声音、动画和触发动作。换角色或更新素材时，改 TF 卡上的文件就行。
+
+[玩家指南](docs/开源玩家指南.md) · [v3.9.3 升级说明](docs/v3.9.3.md) · [项目许可](LICENSE) · [联合研发署名](AUTHORS.md)
+
+## 下载 v3.9.3
+
+[Windows 一键烧录包（含工坊）](https://github.com/houmianque-svg/Arknights-NFC-Belt/releases/download/v3.9.3/Arknights-NFC-Belt-v3.9.3-Windows.zip) · [单独下载腰带工坊 1.0.1](https://github.com/houmianque-svg/Arknights-NFC-Belt/releases/download/v3.9.3/Belt-Studio-v1.0.1-Windows.zip) · [全部版本与校验文件](https://github.com/houmianque-svg/Arknights-NFC-Belt/releases)
+
+第一次制作请下载一键烧录包。只改素材、配乐和行为时，用工坊即可。升级前请备份设备数据和 TF 卡。整包烧录会写入包含 NVS 的区域，已有绑卡记录请保留原卡并跳过示例复制。
+
+## 从一张空白卡开始
+
+1. 将 M5Stack Unit NFC 接到 CoreS3 或 CoreS3 SE 的 Port A。灯带可选，示例默认关闭。
+2. 将 `sd-card` 内的文件和文件夹放到 FAT32 卡根目录。升级旧设备请先备份，保留原来的 `belt.cfg`、`uidmap.cfg` 和角色目录。
+3. 烧录固件。启动时会看到双方的联合研发画面，随后进入待机。
+4. 待机长按屏幕 2 秒，松手后点屏切换角色。靠近一张自用空白贴纸，看到 WRITE OK 或 BOUND (UID) 后移开，长按 2 秒退出。每次刷卡后先移开，再刷下一次。
+
+示例有三套合成音效，便于检查整条操作流程。源码包没有游戏原声、角色动画或真实绑卡记录。打开腰带工坊即可编辑配乐、导入声音和动画，配置触发规则。按 F1 或打开[图文教程](docs/腰带工坊使用教程.html)，也可观看[视频教程](docs/腰带工坊使用教程.mp4)。
+
+## 编译固件
+
+开发板标识为 `esp32:esp32:m5stack_cores3`。本版编译使用 esp32 3.3.12、M5Unified 0.2.25、M5GFX 0.2.32、M5Utility 0.3.1、M5UnitUnified 0.6.0、M5Unit-NFC 0.1.2、M5HAL 0.1.4、Adafruit NeoPixel 1.15.5 和 ArduinoJson 7.4.3。
+
+安装好开发板和库后，可在 Arduino IDE 中打开 `firmware/belt_driver_m5_unitnfc/belt_driver_m5_unitnfc.ino`，核对端口后上传。也可以用命令行编译。
+
+```powershell
+arduino-cli compile --fqbn esp32:esp32:m5stack_cores3 firmware/belt_driver_m5_unitnfc
+```
+
+全屏加速使用板卡软件包中提供的 esp_new_jpeg。板卡软件包不提供它时，固件会使用常规 JPEG 绘制。
+
+`belt_startup.cpp` 在进入业务界面前展示署名至少 2 秒。主图和备用字形分别内置在 `boot_credit.h` 和 `credit_strip.h` 中，编译固件无需安装中文字体或复制图片到 TF 卡。
+
+## 电脑工具与测试
+
+本版用 Windows 和带 Tk 的 Python 3.12 验证。在项目根目录执行以下命令。
+
+```powershell
+python -m pip install -r requirements.txt
+python -B tools/check_credits.py
+python -B -m unittest discover -s tools -p "test_*.py"
+python -B tools/belt_studio.py --selftest sd-card
+python -B tools/belt_studio.py sd-card
+```
+
+要验证开机署名、手势和混音状态，可以用 C++17 编译器执行独立测试。
+
+```powershell
+c++ -std=c++17 -Itools/tests tools/tests/test_belt_runtime.cpp -o runtime_test.exe
+.\runtime_test.exe
+c++ -std=c++17 -Itools/tests/boot tools/tests/test_belt_startup.cpp -o startup_test.exe
+.\startup_test.exe
+```
+
+工具可以直接选择 TF 卡，也可以使用电脑上的素材副本。USB 默认传输当前角色的声音和行为配置。新增角色时需要确认全局角色表，工具不传输本机的绑卡记录。
+
+## 制作自己的发布包
+
+- `python -B tools/make_studio_package.py` 单独生成 Windows 工坊、教程和三套合成示例。
+- `python -B tools/make_tester_package.py` 编译固件并生成 Windows 烧录包，输出到 `release`。请先保存同版本的旧包。
+- `python -B tools/make_source_package.py` 从源码清单和程序生成的示例音效制作源码包，不读取实机卡片或备份。
+- 发布前可用 `python -B tools/check_credits.py 固件镜像.bin` 核对图形和文字。烧录包构建时自动核对应用和合并镜像。
+
+## 联合研发
+
+带屏腰带须保留清晰可读的开机署名。可以在之后注明自己的改进、外壳设计或销售品牌。第三方素材须另行确认授权。
+
+> 青岛雀食二次元主题餐厅 × 苏牧之丶 · 联合研发
+
+![设备开机画面](docs/联合研发.jpg)

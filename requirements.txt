@@ -1,0 +1,9 @@
+# Windows / CPython 3.12 · 腰带工坊（含行为配置）
+numpy==2.5.3
+Pillow==12.3.0
+miniaudio==1.73
+pyserial==3.5
+# 发布工具与署名图
+esptool==5.6.0
+pyinstaller==6.22.3
+opencv-python-headless==4.14.0.94

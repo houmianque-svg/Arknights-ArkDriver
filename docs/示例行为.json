@@ -1,0 +1,57 @@
+{
+  // ============================================
+  //  干员行为配置(可选) —— 放在干员自己的文件夹里
+  //  · 删掉本文件 = 完全按内置默认(惯例文件名自动生效)
+  //  · 这里没写的字段 = 继续用默认值, 只改想改的
+  //  · 支持 // 和 # 注释、尾逗号, 随便手写
+  //  · 不想手写JSON: 用 tools/op_configurator.py 图形配置器
+  // ============================================
+
+  // 可选: 覆盖 belt.cfg 里的主题色 ("RRGGBB" 或 "#RRGGBB")
+  // "color": "F0C24B",
+
+  // ---------- 音效池(可选) ----------
+  // 不写 sounds = 按惯例自动计数(voice1~N / finisher1~N / confirm1~N)。
+  // 想用任意命名的文件就建池, 名字随便起, actions里按名引用(随机播放):
+  // "sounds": {
+  //   "greet": ["greet1", "greet2"],
+  //   "trumpet": "小号发声"        // 单文件池
+  // },
+
+  // ---------- 触发动作 ----------
+  // 键 = "状态.事件"
+  //   状态: idle / standby / confirmed / transformed
+  //   事件: scan=刷有效卡  tap=点屏  longpress=长按屏2秒  btnA/btnB/btnC=三键
+  // 值(全部可选, 没写的字段用默认):
+  //   sound : 池名 / 内置名(standby,confirm,transform,release,voice,finisher,
+  //          attackA~C) / 直接写文件名('/'开头=TF卡绝对路径) / null=静音
+  //   anim  : 动画段列表 ["目录:遍数", …](*=无限循环), 目录在本文件夹 anim/ 下;
+  //          null=停当前动画回静态画面
+  //   led   : idle / transform / finisher / release / denied
+  //   flash : true=动画段全缺失时爆闪兜底 / "always"=必定爆闪(跳过动画) / false
+  //   next  : 动作完成后切到的状态(idle/standby/confirmed/transformed)
+  // 下面这份 = 固件内置默认, 供参考改写
+  "actions": {
+    "standby.scan":          { "sound": "standby",   "anim": ["start:1", "idle:*"] },
+    "standby.tap":           { "sound": "confirm",   "anim": ["attack:1", "idle:*"] },
+    "confirmed.scan":        { "sound": "transform", "anim": ["start:1", "idle:*"], "led": "transform" },
+    "confirmed.tap":         { "anim": ["idle:*"] },                // 反悔, 无声音
+    "transformed.scan":      { "sound": "voice",     "anim": ["interact:1", "idle:*"] },
+    "transformed.tap":       { "sound": "finisher",  "anim": ["skill3_begin:1", "skill3_loop:3", "skill3_end:1", "idle:*"],
+                               "led": "finisher", "flash": true },
+    "transformed.longpress": { "sound": "release",   "anim": ["die:1"], "led": "release", "next": "idle" },
+    "transformed.btnA":      { "sound": "attackA" },
+    "transformed.btnB":      { "sound": "attackB" },
+    "transformed.btnC":      { "sound": "attackC" }
+  }
+
+  // ---------- 改法示例(解除注释即生效) ----------
+  // B键攻击带动画:
+  // "transformed.btnB": { "sound": "attackB", "anim": ["attack:1", "idle:*"] }
+  // 必杀换成自定义池 + 必定爆闪(配合上面的 sounds):
+  // "transformed.tap":  { "sound": "greet", "led": "finisher", "flash": "always" }
+  // 待机时点屏不放音效只切画面:
+  // "standby.tap":      { "sound": null, "anim": ["attack:1", "idle:*"] }
+  // 确认后刷卡变身改为直接结束(不循环动画):
+  // "confirmed.scan":   { "sound": "transform", "anim": null, "led": "transform" }
+}

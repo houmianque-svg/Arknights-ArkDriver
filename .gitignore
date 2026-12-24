@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+tools/_cache/
+release/
+*.exe
+*.bin
+*.log
+**/uidmap.*
+**/beltusb.*
+**/_src/
