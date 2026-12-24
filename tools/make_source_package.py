@@ -25,6 +25,7 @@ FILES = (
     *("docs/" + name for name in GUIDES),
     "tools/belt_studio.py", "tools/studio_music.py", "tools/stage_bgm.py",
     "tools/make_studio_package.py", "tools/test_stage_bgm.py", "tools/test_belt_studio.py",
+    "docs/parts.md", "docs/custom-board.md", "docs/usb-ac-flat.png",
     "docs/开源玩家指南.md", "docs/示例行为.json",
     "docs/联合研发.jpg", "docs/联合研发封面.png",
     SKETCH, FIRMWARE + "/boot_credit.h", FIRMWARE + "/belt_gesture.h",
