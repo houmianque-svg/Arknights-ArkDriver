@@ -1,4 +1,4 @@
-"""通行证腰带 · Windows 统一素材、行为和音乐编辑器。"""
+"""方舟驱动器 · ARK DRIVER · Windows 统一素材、行为和音乐编辑器。"""
 from __future__ import annotations
 
 import argparse
@@ -206,7 +206,7 @@ class Studio(assets.App):
         style_ui(root)
         self.icon = ImageTk.PhotoImage(studio_icon().resize((64, 64), Image.Resampling.LANCZOS))
         root.iconphoto(True, self.icon)
-        root.title(f"{NAME}  ·  {CREDITS}")
+        root.title(f"方舟驱动器 · ARK DRIVER  /  {NAME}  ·  {CREDITS}")
         root.geometry(f"{min(1160, root.winfo_screenwidth()-36)}x{min(790, root.winfo_screenheight()-80)}")
         root.minsize(970, 650)
         self._build()
@@ -283,7 +283,7 @@ class Studio(assets.App):
             win.lift()
             return win
         win = self._credits = tk.Toplevel(self.root)
-        win.title(f"{NAME} {VERSION}  ·  联合研发与使用许可")
+        win.title(f"方舟驱动器 · {NAME} {VERSION}  ·  联合研发与使用许可")
         win.transient(self.root)
         win.configure(bg="#202338")
         tk.Label(win, text=CREDITS, font=(FONT, -18, "bold"), fg="white",

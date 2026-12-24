@@ -1,4 +1,4 @@
-"""通行证腰带 USB 客户端，供素材工坊、干员配置器、命令行工具使用。"""
+"""方舟驱动器 USB 客户端，供素材工坊、干员配置器、命令行工具使用。"""
 import os
 import zlib
 from pathlib import Path

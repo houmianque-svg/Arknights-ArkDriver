@@ -1,10 +1,14 @@
-# 明日方舟通行证 · NFC 变身腰带
+# 方舟驱动器 · ARK DRIVER
+
+**明日方舟 NFC 通行证变身系统**
+
+> 出示通行证，化身你的干员。
 
 **青岛雀食二次元主题餐厅 × 苏牧之丶 · 联合研发**
 
 允许修改、分享和销售。请保留联合研发署名，不冒充原创。可在工坊按 F2 查看许可和复制署名。
 
-![通行证腰带，青岛雀食二次元主题餐厅与苏牧之丶联合研发](docs/联合研发封面.png)
+![方舟驱动器，青岛雀食二次元主题餐厅与苏牧之丶联合研发](docs/联合研发封面.png)
 
 把 NFC 贴纸贴在通行证背面。第一次刷卡选定角色，点屏认证，再刷一次变身。短按屏幕主体，松手时发动必杀。按满 2 秒后松手解除。
 
@@ -14,7 +18,7 @@
 
 ## 下载 v3.9.3
 
-[Windows 一键烧录包（含工坊）](https://github.com/houmianque-svg/Arknights-NFC-Belt/releases/download/v3.9.3/Arknights-NFC-Belt-v3.9.3-Windows.zip) · [单独下载腰带工坊 1.0.1](https://github.com/houmianque-svg/Arknights-NFC-Belt/releases/download/v3.9.3/Belt-Studio-v1.0.1-Windows.zip) · [全部版本与校验文件](https://github.com/houmianque-svg/Arknights-NFC-Belt/releases)
+[Windows 一键烧录包（含工坊）](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3/Arknights-NFC-Belt-v3.9.3-Windows.zip) · [单独下载腰带工坊 1.0.1](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3/Belt-Studio-v1.0.1-Windows.zip) · [全部版本与校验文件](https://github.com/houmianque-svg/Arknights-ArkDriver/releases)
 
 第一次制作请下载一键烧录包。只改素材、配乐和行为时，用工坊即可。升级前请备份设备数据和 TF 卡。整包烧录会写入包含 NVS 的区域，已有绑卡记录请保留原卡并跳过示例复制。
 
