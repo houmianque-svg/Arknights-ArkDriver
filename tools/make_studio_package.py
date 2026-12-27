@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT/"release"
 APP = NAME + ".exe"
 GUIDES = (TUTORIAL, "腰带工坊使用教程.pdf", "腰带工坊使用教程.mp4",
-          "练习素材/排练配乐.wav", "练习素材/演示原声.wav")
+          "腰带工坊使用教程.srt", "练习素材/idle.gif", "练习素材/排练配乐.wav", "练习素材/演示原声.wav")
 SOURCES = ("belt_studio.py", "stage_bgm.py", "studio_music.py", "asset_studio.py",
            "op_configurator.py", "belt_config.py", "belt_usb.py", "gif_to_frames.py")
 

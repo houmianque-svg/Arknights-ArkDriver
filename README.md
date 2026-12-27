@@ -22,11 +22,21 @@
 
 ## 下载 · 腰带工坊 1.0.2 和固件 v3.9.3
 
+**工坊实操教程**　[下载视频 · 4 分 48 秒](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r3/Belt-Studio-1.0.2-Tutorial.mp4) · [图文版 PDF](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r3/Belt-Studio-1.0.2-Tutorial.pdf) · [中文字幕](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r3/Belt-Studio-1.0.2-Tutorial.srt)
+
+跟练请使用包内 `sd-card` 的副本，选择 AMIYA。按 F1 打开交互教程，可跳转到视频各章。影片演示到 USB 同步选项，练习副本无需传到实机。
+
+| 时间 | 操作 | 时间 | 操作 |
+| --- | --- | --- | --- |
+| 00:00 | 下载、完整解压、写入练习原声 | 02:13 | 保存、补齐缺失配乐、选择同步范围 |
+| 00:55 | 从第 8 秒切入变身配乐，试听混音 | 03:25 | 替换语音、导入动图、手动指定槽位 |
+| 01:45 | 设置等待循环 | 04:13 | 检查必杀和解除、恢复原配乐 |
+
 | 用途 | 下载 |
 | --- | --- |
-| 已有腰带，只换工坊或遇到启动报错 | [腰带工坊 1.0.2 文件夹版，含示例和教程](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/Belt-Studio-1.0.2-Windows-folder.zip) |
-| 第一次做腰带，需要烧录固件 | [完整烧录包，含工坊 1.0.2](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/ArkDriver-3.9.3-Studio-1.0.2-Windows.zip) |
-| 二次开发 | [配套源码](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/ArkDriver-3.9.3-Studio-1.0.2-source.zip) · [下载校验值](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/Studio-1.0.2-SHA256SUMS.txt) |
+| 已有腰带，只换工坊或遇到启动报错 | [腰带工坊 1.0.2 文件夹版，含示例和教程](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r3/Belt-Studio-1.0.2-Windows-folder.zip) |
+| 第一次做腰带，需要烧录固件 | [完整烧录包，含工坊 1.0.2](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r3/ArkDriver-3.9.3-Studio-1.0.2-Windows.zip) |
+| 二次开发 | [配套源码](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r3/ArkDriver-3.9.3-Studio-1.0.2-source.zip) · [下载校验值](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r3/Studio-1.0.2-SHA256SUMS.txt) |
 
 **解压后再启动。** 右键 ZIP，选择「全部解压」，解到一个新文件夹。打开解压后的文件夹，双击 `腰带工坊.exe`。请保留旁边的 `_internal` 运行库，移动时一起移动整个文件夹。
 
