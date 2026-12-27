@@ -28,7 +28,8 @@ def verify(exe, sdroot, work):
     result = subprocess.run([str(exe), "--selftest", str(sdroot)], cwd=work, timeout=120,
                             env=dict(os.environ, BELT_SELFTEST_LOG=str(log)))
     output = log.read_text("utf8") if log.exists() else ""
-    if result.returncode or "STUDIO PASS" not in output or output.count("SELFTEST PASS") < 2:
+    if (result.returncode or "STUDIO PASS" not in output or "ONEDIR PASS" not in output
+            or output.count("SELFTEST PASS") < 2):
         raise RuntimeError("工坊自测失败\n" + output[-4000:])
     print(output.strip().splitlines()[-1], flush=True)
 
@@ -47,14 +48,14 @@ if '--selftest' in sys.argv and os.getenv('BELT_SELFTEST_LOG'):
 """, "utf8")
     ico = work/"studio.ico"
     studio_icon().save(ico, sizes=[(i, i) for i in (16, 24, 32, 48, 64, 128, 256)])
-    subprocess.run([sys.executable, "-m", "PyInstaller", "--onefile", "--windowed", "--noupx",
+    subprocess.run([sys.executable, "-m", "PyInstaller", "--onedir", "--contents-directory", "_internal", "--windowed", "--noupx",
                     "--clean", "--noconfirm", "--log-level", "WARN", "--name", NAME,
                     "--runtime-hook", str(hook), "--hidden-import", "_cffi_backend",
                     "--add-data", str(ROOT/"docs"/TUTORIAL) + os.pathsep + ".",
                     "--add-data", str(ROOT/"LICENSE") + os.pathsep + ".",
                     "--icon", str(ico), "--distpath", str(work/"dist"), "--workpath", str(work/"build"),
                     "--specpath", str(work), str(ROOT/"tools/belt_studio.py")], check=True, cwd=work)
-    exe = work/"dist"/APP
+    exe = work/"dist"/NAME/APP
     verify(exe, sdroot, work)
     return exe
 
@@ -66,14 +67,35 @@ def demo(dest):
     return sd
 
 
+def runtime_files(exe):
+    """校验目录版必须随 EXE 分发的 Tcl/Tk 资源，返回完整运行库清单。"""
+    folder = exe.parent / "_internal"
+    for rel in ("_tcl_data/init.tcl", "_tcl_data/encoding/gb2312-raw.enc",
+                "_tcl_data/tzdata/Asia/Beirut", "_tk_data/tk.tcl", "LICENSE"):
+        if not (folder/rel).is_file() or not (folder/rel).stat().st_size:
+            raise ValueError(f"运行库缺少 {rel}，请重新构建目录版工坊")
+    return [p for p in sorted(folder.rglob("*")) if p.is_file()]
+
+
 def attach(dest, exe):
     check_attribution()
+    runtime = runtime_files(exe)
     shutil.copy2(exe, dest/APP)
+    shutil.copytree(exe.parent/"_internal", dest/"_internal")
+    (dest/"先读我.txt").write_text(
+        "方舟驱动器 · 腰带工坊 " + VERSION + "（Windows 文件夹版）\n"
+        "青岛雀食二次元主题餐厅 × 苏牧之丶 · 联合研发\n\n"
+        "请先把整个 ZIP 全部解压到新文件夹，再双击腰带工坊.exe。\n"
+        "旁边的 _internal 是运行库，不能单独移动 EXE，也不要只复制 EXE。\n"
+        "已有素材请点选含 belt.cfg 的目录，保留自己的 sd-card，不要用示例覆盖。\n"
+        "更换工坊无需给腰带重新烧录。按 F1 查看教程，按 F2 查看许可。\n",
+        encoding="utf-8-sig")
     for name in GUIDES:
         (dest/name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT/"docs"/name, dest/name)
     shutil.copy2(ROOT/"AUTHORS.md", dest/"AUTHORS.md")
     shutil.copy2(ROOT/"LICENSE", dest/"LICENSE")
+    return {p.relative_to(exe.parent).as_posix() for p in runtime}
 
 
 def tools_hash():
@@ -105,11 +127,15 @@ def publish_file(source, dest):
         stage.unlink(missing_ok=True)
 
 
-def public_zip(dest, zipped):
+def public_zip(dest, zipped, runtime):
     files = [p for p in dest.rglob("*") if p.is_file()]
+    if {p.relative_to(dest).as_posix() for p in runtime_files(dest/APP)} != runtime:
+        raise ValueError("运行库文件清单与构建结果不一致")
     for p in files:
         rel = p.relative_to(dest)
-        if rel.as_posix() in (APP, *GUIDES, "AUTHORS.md", "LICENSE"):
+        if rel.as_posix() in runtime:
+            continue
+        if rel.as_posix() in (APP, *GUIDES, "AUTHORS.md", "LICENSE", "先读我.txt"):
             continue
         if rel.as_posix() in ("sd-card/belt.cfg", "sd-card/error.wav"):
             continue
@@ -119,7 +145,7 @@ def public_zip(dest, zipped):
         raise ValueError(f"公开目录含非示例文件 {rel}")
     with ZipFile(zipped, "w", ZIP_DEFLATED, compresslevel=6) as z:
         for p in sorted(files):
-            z.write(p, p.relative_to(dest).as_posix())
+            z.write(p, f"Belt-Studio-{VERSION}/" + p.relative_to(dest).as_posix())
     with ZipFile(zipped) as z:
         if z.testzip() or len(z.namelist()) != len(files):
             raise OSError("公开压缩包校验失败")
@@ -132,27 +158,33 @@ def main():
     parser.add_argument("--reuse", action="store_true", help="复用同版代码已验证的程序")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
-    cache = ROOT/"tools/_cache/studio/published"
+    cache = ROOT/"tools/_cache/studio/onedir"
     cache.mkdir(parents=True, exist_ok=True)
-    binary, stamp = cache/APP, cache/"version.txt"
+    archive, stamp = cache/"runtime.zip", cache/"version.txt"
     version = tools_hash()
     with TemporaryDirectory(prefix="belt_pc_", dir=OUT) as td:
         work = Path(td)
         public = work/"public"
         sd = demo(public)
-        if (args.reuse and binary.exists() and stamp.exists() and stamp.read_text("ascii") ==
-                version + " " + hashlib.sha256(binary.read_bytes()).hexdigest()):
+        if (args.reuse and archive.exists() and stamp.exists() and stamp.read_text("ascii") ==
+                version + " " + hashlib.sha256(archive.read_bytes()).hexdigest()):
+            with ZipFile(archive) as z:
+                z.extractall(work/"reuse")
+            binary = work/"reuse"/APP
+            runtime_files(binary)
             verify(binary, sd, work)
         else:
-            exe = freeze_studio(work, sd)
-            publish_file(exe, binary)
-            stamp.write_text(version + " " + hashlib.sha256(binary.read_bytes()).hexdigest(), "ascii")
-        print(binary)
+            binary = freeze_studio(work, sd)
+            runtime_files(binary)
+            raw = Path(shutil.make_archive(str(work/"runtime"), "zip", binary.parent))
+            publish_file(raw, archive)
+            stamp.write_text(version + " " + hashlib.sha256(archive.read_bytes()).hexdigest(), "ascii")
         if args.build_only:
+            print(archive)
             return
-        attach(public, binary)
-        zipped = work/f"{NAME}_v{VERSION}_Windows.zip"
-        public_zip(public, zipped)
+        runtime = attach(public, binary)
+        zipped = work/f"Belt-Studio-{VERSION}-Windows-folder.zip"
+        public_zip(public, zipped, runtime)
         print(publish_file(zipped, OUT/zipped.name))
 
 

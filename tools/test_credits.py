@@ -7,6 +7,8 @@ from tempfile import TemporaryDirectory
 
 import check_credits as cc
 import make_source_package as source
+import make_studio_package as studio
+from zipfile import ZipFile
 
 
 class CreditsTest(unittest.TestCase):
@@ -23,6 +25,35 @@ class CreditsTest(unittest.TestCase):
             self.assertEqual(dst.read_bytes(), b"release")
             self.assertEqual(new.read_bytes(), b"updated")
             self.assertEqual(set(Path(public).iterdir()), {new, dst})
+
+    def test_studio_folder_release(self):
+        with TemporaryDirectory() as temp:
+            base = Path(temp)/"public"
+            base.mkdir()
+            exe = base/studio.APP
+            exe.write_bytes(b"test")
+            data = base/"_internal"
+            files = ("_tcl_data/init.tcl", "_tcl_data/tzdata/Asia/Beirut",
+                     "_tcl_data/encoding/gb2312-raw.enc", "_tk_data/tk.tcl", "LICENSE")
+            for item in files:
+                (data/item).parent.mkdir(exist_ok=True, parents=True)
+                (data/item).write_bytes(b"test")
+            runtime = {p.relative_to(base).as_posix() for p in studio.runtime_files(exe)}
+            path = Path(temp)/"studio.zip"
+            studio.public_zip(base, path, runtime)
+            with ZipFile(path) as z:
+                self.assertEqual(set(z.namelist()),
+                                 {f"Belt-Studio-{studio.VERSION}/{f}" for f in runtime | {studio.APP}})
+            extra = data/"uidmap.cfg"
+            extra.write_text("private")
+            with self.assertRaises(ValueError):
+                studio.public_zip(base, path, runtime)
+            extra.unlink()
+            for item in files[1:3]:
+                (data/item).unlink()
+                with self.assertRaises(ValueError):
+                    studio.runtime_files(exe)
+                (data/item).write_bytes(b"test")
 
     def test_source_inventory(self):
         cc.check_credits()

@@ -20,7 +20,7 @@ import stage_bgm as bgm
 from belt_config import parse_belt_cfg, role_directory
 from studio_music import ACCENT, BG, INK, LINE, MUTED, MusicPage, button, short
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 CREDITS = "青岛雀食二次元主题餐厅 × 苏牧之丶 · 联合研发"
 NAME = "腰带工坊"
 FONT = "Microsoft YaHei UI"
@@ -703,6 +703,19 @@ def selftest(sdroot):
     root = tk.Tk()
     root.withdraw()
     try:
+        if getattr(sys, "frozen", False):
+            internal = Path(sys.executable).parent / "_internal"
+            if Path(sys._MEIPASS).resolve() != internal.resolve():
+                raise RuntimeError("工坊需要从完整解压的文件夹启动")
+            data = internal / "_tcl_data"
+            for rel in ("encoding/gb2312-raw.enc", "tzdata/Asia/Beirut"):
+                if not (data / rel).stat().st_size:
+                    raise RuntimeError(f"Tcl 资源缺失 {rel}")
+            if root.tk.call("file", "normalize", root.tk.call("info", "library")) != root.tk.call("file", "normalize", str(data)):
+                raise RuntimeError("未从随包目录加载 Tcl")
+            root.tk.call("encoding", "convertto", "gb2312", "方舟")
+            root.tk.call("clock", "format", 0, "-timezone", ":Asia/Beirut")
+            print("ONEDIR PASS · Tcl encoding and timezone")
         app = Studio(root, sdroot)
         root.update()
         if not tutorial_path() or "腰带工坊使用教程" not in tutorial_path().read_text("utf8"):

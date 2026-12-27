@@ -20,16 +20,17 @@
 
 [玩家指南](docs/开源玩家指南.md) · [v3.9.3 升级说明](docs/v3.9.3.md) · [项目许可](LICENSE) · [联合研发署名](AUTHORS.md)
 
-## 下载 v3.9.3 · Windows 重新打包版
+## 下载 · 腰带工坊 1.0.2 和固件 v3.9.3
 
 | 用途 | 下载 |
 | --- | --- |
-| 第一次制作，烧录固件、准备示例卡 | [Windows 一键烧录包（含工坊与教程）](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/ArkDriver-3.9.3-Windows-r2.zip) |
-| 只用工坊，带教程和示例素材 | [腰带工坊 1.0.1 完整 ZIP](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/Belt-Studio-1.0.1-Windows-r2.zip) |
-| 已有素材目录，想直接启动工坊 | [腰带工坊 1.0.1 独立 EXE](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/Belt-Studio-1.0.1-Windows.exe) |
-| 检查下载或查看其他版本 | [SHA-256 校验文件](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/SHA256SUMS.txt) · [全部版本](https://github.com/houmianque-svg/Arknights-ArkDriver/releases) |
+| 已有腰带，只换工坊或遇到启动报错 | [腰带工坊 1.0.2 文件夹版，含示例和教程](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/Belt-Studio-1.0.2-Windows-folder.zip) |
+| 第一次做腰带，需要烧录固件 | [完整烧录包，含工坊 1.0.2](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/ArkDriver-3.9.3-Studio-1.0.2-Windows.zip) |
+| 二次开发 | [配套源码](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/ArkDriver-3.9.3-Studio-1.0.2-source.zip) · [下载校验值](https://github.com/houmianque-svg/Arknights-ArkDriver/releases/download/v3.9.3-r2/Studio-1.0.2-SHA256SUMS.txt) |
 
-ZIP 请下载到本机新建的文件夹，下载完成后右键选择「全部解压」，再运行里面的程序。单独下载 EXE 时，打开后选择含 `belt.cfg` 的素材目录。独立版不含示例卡、烧录工具和视频教程。
+**解压后再启动。** 右键 ZIP，选择「全部解压」，解到一个新文件夹。打开解压后的文件夹，双击 `腰带工坊.exe`。请保留旁边的 `_internal` 运行库，移动时一起移动整个文件夹。
+
+**旧版提示 `Failed to extract _tcl_data` 或 `decompression resulted in return code -1`？** 换用上面的 1.0.2 文件夹版。打开工坊后选择原来含 `belt.cfg` 的素材目录。保留自己的 `sd-card`，不要用示例覆盖。只换工坊无需重新烧录或绑卡。
 
 第一次制作请下载一键烧录包。只改素材、配乐和行为时，用工坊即可。升级前请备份设备数据和 TF 卡。整包烧录会写入包含 NVS 的区域，已有绑卡记录请保留原卡并跳过示例复制。
 
