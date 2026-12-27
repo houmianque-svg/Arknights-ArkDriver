@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from belt_studio import NAME, VERSION, TUTORIAL, studio_icon
@@ -83,6 +83,28 @@ def tools_hash():
                           + (ROOT/"docs"/TUTORIAL).read_bytes()).hexdigest()
 
 
+def publish_file(source, dest):
+    """在交付目录创建新文件，避免同卷移动时保留私有构建目录的 NTFS 权限。"""
+    with NamedTemporaryFile(dir=dest.parent, prefix=".publish-", delete=False) as out:
+        stage = Path(out.name)
+    try:
+        shutil.copyfile(source, stage)
+        if hashlib.sha256(stage.read_bytes()).digest() != hashlib.sha256(source.read_bytes()).digest():
+            raise OSError("交付文件复制校验失败")
+        try:
+            stage.replace(dest)
+        except PermissionError:
+            if not dest.exists() or dest.suffix.lower() != ".zip":
+                raise
+            # 旧包可能受权限保护或正被占用。保留旧文件，不修改任何访问控制。
+            dest = dest.with_name(f"{dest.stem}_新包_{stage.name.removeprefix('.publish-')}{dest.suffix}")
+            stage.rename(dest)
+            print(f"原压缩包无法替换，新包已另存到 {dest}")
+        return dest
+    finally:
+        stage.unlink(missing_ok=True)
+
+
 def public_zip(dest, zipped):
     files = [p for p in dest.rglob("*") if p.is_file()]
     for p in files:
@@ -110,7 +132,7 @@ def main():
     parser.add_argument("--reuse", action="store_true", help="复用同版代码已验证的程序")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
-    cache = ROOT/"tools/_cache/studio"
+    cache = ROOT/"tools/_cache/studio/published"
     cache.mkdir(parents=True, exist_ok=True)
     binary, stamp = cache/APP, cache/"version.txt"
     version = tools_hash()
@@ -123,7 +145,7 @@ def main():
             verify(binary, sd, work)
         else:
             exe = freeze_studio(work, sd)
-            exe.replace(binary)
+            publish_file(exe, binary)
             stamp.write_text(version + " " + hashlib.sha256(binary.read_bytes()).hexdigest(), "ascii")
         print(binary)
         if args.build_only:
@@ -131,8 +153,7 @@ def main():
         attach(public, binary)
         zipped = work/f"{NAME}_v{VERSION}_Windows.zip"
         public_zip(public, zipped)
-        zipped.replace(OUT/zipped.name)
-        print(OUT/zipped.name)
+        print(publish_file(zipped, OUT/zipped.name))
 
 
 if __name__ == "__main__":

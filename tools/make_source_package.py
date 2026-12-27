@@ -11,7 +11,7 @@ import re
 
 from check_credits import check_credits
 from make_placeholder_wavs import generate_examples
-from make_studio_package import GUIDES, VERSION as STUDIO_VERSION
+from make_studio_package import GUIDES, VERSION as STUDIO_VERSION, publish_file
 
 ROOT = Path(__file__).resolve().parents[1]
 FIRMWARE = "firmware/belt_driver_m5_unitnfc"
@@ -70,7 +70,7 @@ def main():
         with ZipFile(stage) as archive:
             if archive.testzip() or set(archive.namelist()) != set(sources):
                 raise OSError("源码压缩包未通过校验")
-        stage.replace(dest)
+        dest = publish_file(stage, dest)
     print(dest, len(sources), "files")
 
 

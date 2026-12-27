@@ -1,6 +1,7 @@
 """发布前核对署名。只改临时副本。"""
 import shutil
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -9,6 +10,20 @@ import make_source_package as source
 
 
 class CreditsTest(unittest.TestCase):
+    def test_publish_copies_to_output_before_replace(self):
+        with TemporaryDirectory() as build, TemporaryDirectory() as public:
+            src, dst = Path(build)/"工坊.zip", Path(public)/"工坊.zip"
+            src.write_bytes(b"release")
+            self.assertEqual(source.publish_file(src, dst), dst)
+            self.assertEqual(src.read_bytes(), dst.read_bytes())
+            self.assertFalse(src.samefile(dst))
+            src.write_bytes(b"updated")
+            with patch.object(Path, "replace", side_effect=PermissionError):
+                new = source.publish_file(src, dst)
+            self.assertEqual(dst.read_bytes(), b"release")
+            self.assertEqual(new.read_bytes(), b"updated")
+            self.assertEqual(set(Path(public).iterdir()), {new, dst})
+
     def test_source_inventory(self):
         cc.check_credits()
         for name in ("LICENSE", "AUTHORS.md", "tools/check_credits.py", "docs/联合研发.jpg",
